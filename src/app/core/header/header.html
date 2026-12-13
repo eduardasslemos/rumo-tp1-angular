@@ -1,0 +1,28 @@
+<header class="topo">
+  <div class="container topo__conteudo">
+    <a routerLink="/" class="logo" aria-label="rumo. — página inicial" (click)="fecharMenu()">rumo<span>.</span></a>
+
+    <div class="topo__direita">
+      <nav id="menu-principal" class="topo__nav" [class.topo__nav--aberto]="menuAberto()" aria-label="Principal">
+        <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }" (click)="fecharMenu()">Início</a>
+        <a routerLink="/pacotes" routerLinkActive="ativo" (click)="fecharMenu()">Pacotes</a>
+        <a routerLink="/minhas-viagens" routerLinkActive="ativo" (click)="fecharMenu()">Minhas viagens</a>
+        <a routerLink="/perfil" routerLinkActive="ativo" (click)="fecharMenu()"
+          [attr.title]="primeiroNome() ? 'Conta de ' + primeiroNome() : null">Meu perfil</a>
+        <a routerLink="/" (click)="fecharMenu()" title="Sair é só visual: a API não tem login">Sair</a>
+      </nav>
+
+      <!-- fora do <nav>: o botão do carrinho fica sempre visível, também no celular -->
+      <a routerLink="/carrinho" routerLinkActive="carrinho--ativo" class="carrinho" (click)="fecharMenu()"
+        [attr.aria-label]="'Carrinho com ' + qtdCarrinho() + ' pacote(s)'">
+        <mat-icon aria-hidden="true">shopping_bag</mat-icon>
+        Carrinho · {{ qtdCarrinho() }}
+      </a>
+
+      <button type="button" class="topo__menu" (click)="alternarMenu()" [attr.aria-expanded]="menuAberto()"
+        aria-controls="menu-principal" aria-label="Abrir menu">
+        <mat-icon aria-hidden="true">{{ menuAberto() ? 'close' : 'menu' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,13 @@
+// Tema mínimo do Angular Material. O site usa o Material só em ícones e tooltip,
+// então aqui NÃO definimos fundo, cor ou fonte do body: o visual do protótipo
+// fica todo em src/styles.css (variáveis CSS).
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: mat.$cyan-palette,
+    typography: 'Plus Jakarta Sans',
+    density: 0,
+  ));
+}

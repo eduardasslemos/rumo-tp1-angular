@@ -1,0 +1,133 @@
+<div class="container pagina">
+  @if (carregando()) {
+    <p class="carregando">Carregando perfil…</p>
+  } @else if (erro()) {
+    <app-alerta tipo="erro">{{ erro() }}</app-alerta>
+  } @else if (usuario(); as u) {
+    <div class="colunas">
+      <aside class="cartao lateral">
+        <span class="avatar" aria-hidden="true">{{ iniciais() }}</span>
+        <p class="lateral__nome">{{ u.nome }}</p>
+        <p class="suave pequeno">
+          Cliente desde {{ clienteDesde() }}@if (totalPedidos() !== null) { · {{ totalPedidos() }} {{ totalPedidos() === 1 ? 'pedido' : 'pedidos' }} }
+        </p>
+        <nav aria-label="Seções do perfil">
+          <a routerLink="." fragment="dados-pessoais" class="ativo">Dados pessoais</a>
+          <a routerLink="." fragment="endereco">Endereço</a>
+          <a routerLink="." fragment="seguranca">Segurança</a>
+          <a routerLink="/minhas-viagens">Minhas viagens</a>
+          <a routerLink="/" title="Sair é só visual: a API não tem login">Sair</a>
+        </nav>
+      </aside>
+
+      <div>
+        <h1 class="titulo-pagina">Meu perfil</h1>
+
+        <form class="pilha" (submit)="$event.preventDefault(); salvar()" novalidate>
+          @if (mensagem(); as m) {
+            <app-alerta [tipo]="m.tipo" [fechavel]="true" (fechar)="mensagem.set(null)">{{ m.texto }}</app-alerta>
+          }
+
+          <section id="dados-pessoais" class="cartao" aria-labelledby="t-dados" [formGroup]="form">
+            <h2 id="t-dados" class="titulo-secao">Dados pessoais</h2>
+            <div class="grade-form">
+              <div class="campo col-6" [class.campo--erro]="invalido('nome')">
+                <label for="nome">Nome completo</label>
+                <input id="nome" type="text" formControlName="nome" autocomplete="name" maxlength="100">
+                @if (invalido('nome')) { <span class="campo__erro">Informe o nome completo.</span> }
+              </div>
+              <div class="campo col-6" [class.campo--erro]="invalido('email')">
+                <label for="email">E-mail</label>
+                <input id="email" type="email" formControlName="email" autocomplete="email" maxlength="150">
+                @if (invalido('email')) { <span class="campo__erro">Informe um e-mail válido.</span> }
+              </div>
+              <div class="campo col-6" [class.campo--erro]="invalido('telefone')">
+                <label for="telefone">Telefone</label>
+                <input id="telefone" type="tel" formControlName="telefone" maxlength="15" autocomplete="tel-national" (input)="mascarar('telefone')">
+                @if (invalido('telefone')) { <span class="campo__erro">Informe o telefone com DDD (10 ou 11 dígitos).</span> }
+              </div>
+              <div class="campo col-6">
+                <label for="cpf">CPF</label>
+                <input id="cpf" type="text" [value]="u.cpf | cpf" disabled aria-describedby="ajuda-cpf">
+                <span id="ajuda-cpf" class="campo__ajuda">Para alterar o CPF, fale com o suporte.</span>
+              </div>
+            </div>
+          </section>
+
+          <section id="endereco" class="cartao" aria-labelledby="t-endereco" [formGroup]="form">
+            <h2 id="t-endereco" class="titulo-secao">Endereço</h2>
+            <div class="grade-form">
+              <div class="campo col-6" [class.campo--erro]="invalido('cep')">
+                <label for="cep">CEP</label>
+                <input id="cep" type="text" formControlName="cep" inputmode="numeric" maxlength="9" autocomplete="postal-code" (input)="mascarar('cep')">
+                @if (invalido('cep')) { <span class="campo__erro">Informe os 8 dígitos do CEP.</span> }
+              </div>
+              <div class="campo col-6" [class.campo--erro]="invalido('estado')">
+                <label for="estado">Estado</label>
+                <select id="estado" formControlName="estado" autocomplete="address-level1">
+                  <option value="">UF</option>
+                  @for (uf of ufs; track uf) { <option [value]="uf">{{ uf }}</option> }
+                </select>
+                @if (invalido('estado')) { <span class="campo__erro">Escolha o estado.</span> }
+              </div>
+              <div class="campo col-6" [class.campo--erro]="invalido('cidade')">
+                <label for="cidade">Cidade</label>
+                <input id="cidade" type="text" formControlName="cidade" maxlength="100" autocomplete="address-level2">
+                @if (invalido('cidade')) { <span class="campo__erro">Informe a cidade.</span> }
+              </div>
+              <div class="campo col-6" [class.campo--erro]="invalido('bairro')">
+                <label for="bairro">Bairro</label>
+                <input id="bairro" type="text" formControlName="bairro" maxlength="100">
+                @if (invalido('bairro')) { <span class="campo__erro">Informe o bairro.</span> }
+              </div>
+              <div class="campo col-6" [class.campo--erro]="invalido('rua')">
+                <label for="rua">Rua</label>
+                <input id="rua" type="text" formControlName="rua" maxlength="150" autocomplete="address-line1">
+                @if (invalido('rua')) { <span class="campo__erro">Informe a rua.</span> }
+              </div>
+              <div class="campo col-6" [class.campo--erro]="invalido('numero')">
+                <label for="numero">Número</label>
+                <input id="numero" type="text" formControlName="numero" maxlength="10">
+                @if (invalido('numero')) { <span class="campo__erro">Informe o número.</span> }
+              </div>
+              <!-- no protótipo este rótulo aparece repetido como "Rua"; o correto é "Complemento" -->
+              <div class="campo col-6" [class.campo--erro]="invalido('complemento')">
+                <label for="complemento">Complemento <span class="rotulo-opcional">(opcional)</span></label>
+                <input id="complemento" type="text" formControlName="complemento" maxlength="100" autocomplete="address-line2">
+              </div>
+            </div>
+          </section>
+
+          <section id="seguranca" class="cartao" aria-labelledby="t-senha" [formGroup]="senhas">
+            <h2 id="t-senha" class="titulo-secao">Alterar senha</h2>
+            <div class="grade-form">
+              <div class="campo col-6" [class.campo--erro]="erroSenha('atual')">
+                <label for="senha-atual">Senha atual</label>
+                <input id="senha-atual" type="password" formControlName="atual" autocomplete="current-password" maxlength="72">
+                @if (erroSenha('atual'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+              </div>
+              <div class="campo col-6" [class.campo--erro]="erroSenha('nova')">
+                <label for="senha-nova">Nova senha</label>
+                <input id="senha-nova" type="password" formControlName="nova" autocomplete="new-password" maxlength="72" aria-describedby="ajuda-senha">
+                <span id="ajuda-senha" [class]="erroSenha('nova') ? 'campo__erro' : 'campo__ajuda'">
+                  {{ erroSenha('nova') ?? 'Mínimo de 8 caracteres, com letras e números.' }}
+                </span>
+              </div>
+              <div class="campo col-6" [class.campo--erro]="erroSenha('confirmacao')">
+                <label for="senha-confirmacao">Confirmar nova senha</label>
+                <input id="senha-confirmacao" type="password" formControlName="confirmacao" autocomplete="new-password" maxlength="72">
+                @if (erroSenha('confirmacao'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+              </div>
+            </div>
+          </section>
+
+          <div class="linha">
+            <button type="submit" class="btn btn--escuro">Salvar alterações</button>
+            <button type="button" class="link" (click)="cancelar()">Cancelar</button>
+            <span class="suave pequeno">Edição e troca de senha são simuladas: a API ainda não tem esses recursos.</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

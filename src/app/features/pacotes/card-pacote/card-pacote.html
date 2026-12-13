@@ -1,0 +1,32 @@
+@let p = pacote();
+<article class="card">
+  <a class="card__foto" [routerLink]="['/pacotes', p.id]" [attr.aria-label]="'Ver detalhes de ' + p.destino" tabindex="-1">
+    <img appFotoReserva [src]="foto()" alt="" loading="lazy" width="800" height="600">
+    <span class="card__categoria">{{ categoria() }}</span>
+    <span class="card__duracao">{{ p.dias }} {{ p.dias === 1 ? 'dia' : 'dias' }} · {{ p.noites }} {{ p.noites === 1 ? 'noite' : 'noites' }}</span>
+  </a>
+
+  <div class="card__corpo">
+    <p class="sobrelinha card__local">{{ p.estado_pais }}</p>
+    <h3 class="card__destino">{{ p.destino }}</h3>
+
+    <ul class="card__info">
+      @if (p.incluso.length) {
+        <li><mat-icon aria-hidden="true">flight_takeoff</mat-icon>{{ inclui() }}</li>
+      }
+      <li><mat-icon aria-hidden="true">calendar_today</mat-icon>Próxima saída: {{ p.proxima_saida | date: 'dd/MM' }}</li>
+    </ul>
+
+    <p class="card__preco">
+      <span>a partir de</span>
+      <strong>{{ p.preco_pessoa | currency: 'BRL' }}</strong>
+      <span>/pessoa</span>
+    </p>
+
+    <div class="card__acoes">
+      <a class="btn btn--contorno" [routerLink]="['/pacotes', p.id]">Ver detalhes</a>
+      <a class="btn btn--escuro" [routerLink]="['/pacotes', p.id]" fragment="reservar"
+        [attr.aria-label]="'Adicionar ' + p.destino + ' ao carrinho: escolher data e viajantes'">+ Carrinho</a>
+    </div>
+  </div>
+</article>

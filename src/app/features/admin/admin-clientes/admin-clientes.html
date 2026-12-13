@@ -1,0 +1,56 @@
+<header class="topo">
+  <p class="sobrelinha">Painel admin</p>
+  <h1>Clientes</h1>
+</header>
+
+<div class="chips">
+  <span class="chip chip--petroleo">Todos · {{ filtrados().length }}</span>
+</div>
+
+<div class="ferramentas ferramentas--simples">
+  <div class="campo busca">
+    <label for="busca" class="so-leitor">Pesquisar clientes</label>
+    <input id="busca" type="search" placeholder="Pesquisar por nome ou e-mail" autocomplete="off"
+      [ngModel]="busca()" (ngModelChange)="busca.set($event)">
+  </div>
+</div>
+
+@if (carregando()) {
+  <p class="carregando">Carregando clientes…</p>
+} @else if (erro()) {
+  <app-alerta tipo="erro">{{ erro() }}</app-alerta>
+} @else {
+  <div class="tabela-rolagem">
+    <table class="tabela">
+      <caption class="so-leitor">Clientes cadastrados</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nome</th>
+          <th scope="col">E-mail</th>
+          <th scope="col">CPF</th>
+          <th scope="col">Telefone</th>
+          <th scope="col">Cidade/UF</th>
+          <th scope="col">Cliente desde</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of filtrados(); track c.id) {
+          <tr>
+            <td class="forte">{{ c.nome }}</td>
+            <td>{{ c.email }}</td>
+            <td class="sem-quebra">{{ c.cpf | cpf }}</td>
+            <td class="sem-quebra">{{ c.telefone }}</td>
+            <td>{{ c.endereco.cidade }}/{{ c.endereco.estado }}</td>
+            <td class="sem-quebra">{{ c.criado_em | dataHora | date: 'dd/MM/yyyy' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="vazio-tabela">
+              {{ clientes().length === 0 ? 'Nenhum cliente cadastrado.' : 'Nenhum cliente combina com a busca.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

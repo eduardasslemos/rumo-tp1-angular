@@ -1,0 +1,135 @@
+<div class="container pagina">
+  @if (carregando()) {
+    <p class="carregando">Carregando pacote…</p>
+  } @else if (erro()) {
+    <app-alerta tipo="erro">{{ erro() }}</app-alerta>
+    <p class="voltar"><a class="btn btn--contorno" routerLink="/pacotes">Voltar aos pacotes</a></p>
+  } @else if (pacote(); as p) {
+    <header class="cabecalho">
+      <div>
+        <p class="sobrelinha">{{ p.estado_pais }} – {{ p.dias }} {{ p.dias === 1 ? 'dia' : 'dias' }} – {{ p.noites }} {{ p.noites === 1 ? 'noite' : 'noites' }}</p>
+        <h1 class="titulo-pagina">{{ p.destino }} <span class="destaque">em {{ p.dias }} {{ p.dias === 1 ? 'dia' : 'dias' }}</span></h1>
+      </div>
+      <ul class="chips inclusos" aria-label="O pacote inclui">
+        @for (item of p.incluso; track item) {
+          <li class="chip chip--estatico">{{ item }}</li>
+        }
+      </ul>
+    </header>
+
+    <!-- Galeria: a primeira foto é a grande -->
+    <div [class]="'galeria galeria--' + fotos().length">
+      @for (foto of fotos(); track $index) {
+        <img appFotoReserva [src]="foto" [alt]="'Foto ' + ($index + 1) + ' de ' + p.destino" width="800" height="600"
+          [attr.loading]="$index === 0 ? 'eager' : 'lazy'">
+      }
+    </div>
+
+    <div class="colunas">
+      <div class="conteudo">
+        <section class="cartao">
+          <h2 class="titulo-secao">Sobre a viagem</h2>
+          <p>{{ p.descricao || 'Este pacote ainda não tem descrição.' }}</p>
+          <dl class="ficha">
+            <div><dt>Hospedagem</dt><dd>{{ p.hospedagem }}</dd></div>
+            <div><dt>Saída de</dt><dd>{{ p.cidade_saida }}</dd></div>
+            <div><dt>Duração</dt><dd>{{ p.dias }} {{ p.dias === 1 ? 'dia' : 'dias' }} · {{ p.noites }} {{ p.noites === 1 ? 'noite' : 'noites' }}</dd></div>
+          </dl>
+        </section>
+
+        <section class="cartao roteiro">
+          <h2 class="titulo-secao">Roteiro dia a dia</h2>
+          @if (p.roteiro.length) {
+            <ol class="linha-tempo">
+              @for (dia of p.roteiro; track dia.dia) {
+                <li>
+                  <span class="linha-tempo__numero" aria-hidden="true">{{ dia.dia }}</span>
+                  <div>
+                    <h3><span class="so-leitor">Dia {{ dia.dia }}: </span>{{ dia.titulo }}</h3>
+                    @if (dia.descricao) {
+                      <p class="suave">{{ dia.descricao }}</p>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="suave">O roteiro deste pacote ainda não foi informado.</p>
+          }
+        </section>
+
+        <div class="inclusao">
+          <section class="cartao">
+            <h2>O que está incluso</h2>
+            <ul>
+              @for (item of p.incluso; track item) {
+                <li><span aria-hidden="true">✓</span>{{ item }}</li>
+              } @empty {
+                <li class="suave">Nenhum item informado.</li>
+              }
+            </ul>
+          </section>
+          <section class="cartao">
+            <h2>Não está incluso</h2>
+            <ul>
+              @for (item of p.nao_incluso; track item) {
+                <li><span aria-hidden="true">✕</span>{{ item }}</li>
+              } @empty {
+                <li class="suave">Tudo o que o pacote oferece está incluso.</li>
+              }
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <!-- Card lateral: preço, data, viajantes e adicionar -->
+      <aside id="reservar" class="cartao reserva" aria-label="Reservar este pacote">
+        <p class="reserva__preco"><strong>{{ p.preco_pessoa | currency: 'BRL' }}</strong> <span>/pessoa</span></p>
+
+        @if (p.saidas.length === 0) {
+          <app-alerta tipo="info">Este pacote não tem datas futuras no momento.</app-alerta>
+        } @else {
+          <div class="campo">
+            <label for="saida">Data de saída</label>
+            <select id="saida" name="saida" [ngModel]="saidaId()" (ngModelChange)="escolherSaida($event)">
+              @for (s of p.saidas; track s.id) {
+                <option [value]="s.id" [disabled]="s.vagas === 0">
+                  {{ s.data_saida | date: 'dd/MM' }} a {{ s.data_retorno | date: 'dd/MM' }} · {{ p.cidade_saida }}{{ s.vagas === 0 ? ' — esgotada' : '' }}
+                </option>
+              }
+            </select>
+            @if (saida(); as s) {
+              <span class="campo__ajuda">
+                {{ s.data_saida | date: 'dd/MM/yyyy' }} a {{ s.data_retorno | date: 'dd/MM/yyyy' }} ·
+                {{ s.vagas }} {{ s.vagas === 1 ? 'vaga disponível' : 'vagas disponíveis' }}
+              </span>
+            } @else if (!temVagas()) {
+              <span class="campo__ajuda">Todas as datas estão esgotadas.</span>
+            }
+          </div>
+
+          <div class="reserva__viajantes">
+            <span class="rotulo">Viajantes</span>
+            <app-quantidade-controle [valor]="viajantes()" [max]="99" (mudou)="viajantes.set($event); erroAdicionar.set(null)" />
+          </div>
+
+          <p class="reserva__conta">
+            <span>{{ viajantes() }} x {{ p.preco_pessoa | currency: 'BRL' }}</span>
+            <strong>{{ subtotalExibido() | currency: 'BRL' }}</strong>
+          </p>
+
+          @if (erroAdicionar()) {
+            <app-alerta tipo="erro">{{ erroAdicionar() }}</app-alerta>
+          }
+
+          <button type="button" class="btn btn--escuro btn--bloco btn--grande" (click)="adicionar()"
+            [disabled]="saidaId() === null || adicionando()">
+            {{ adicionando() ? 'Adicionando…' : 'Adicionar ao carrinho' }}
+          </button>
+        }
+
+        <p class="pequeno suave">Compra simulada para fins acadêmicos. Nenhum pagamento real é feito.</p>
+      </aside>
+    </div>
+  }
+</div>

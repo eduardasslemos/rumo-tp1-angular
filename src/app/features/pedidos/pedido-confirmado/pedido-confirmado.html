@@ -1,0 +1,43 @@
+<div class="container pagina">
+  @if (carregando()) {
+    <p class="carregando">Carregando pedido…</p>
+  } @else if (erro()) {
+    <app-alerta tipo="erro">{{ erro() }}</app-alerta>
+    <p class="acoes"><a class="btn btn--contorno" routerLink="/minhas-viagens">Minhas viagens</a></p>
+  } @else if (pedido(); as p) {
+    <ol class="etapas" aria-label="Etapas da compra">
+      <li><span aria-hidden="true">✓</span>Carrinho<span class="so-leitor"> — concluído</span></li>
+      <li><span aria-hidden="true">✓</span>Pagamento<span class="so-leitor"> — concluído (simulado)</span></li>
+    </ol>
+
+    <section class="cartao confirmacao" aria-labelledby="t-confirmado">
+      <span class="confirmacao__icone" aria-hidden="true">✓</span>
+      <h1 id="t-confirmado">Viagem <em>reservada!</em></h1>
+      <p class="suave">
+        Pedido <strong>#{{ p.codigo }}</strong> · {{ p.criado_em | dataHora | date: 'dd/MM/yyyy' }} às
+        {{ p.criado_em | dataHora | date: 'HH:mm' }}.
+      </p>
+
+      <dl class="confirmacao__itens">
+        @for (item of p.itens; track item.saida_id) {
+          <div>
+            <dt>{{ item.destino }} · {{ item.viajantes }} {{ item.viajantes === 1 ? 'viajante' : 'viajantes' }}</dt>
+            <dd>{{ item.subtotal | currency: 'BRL' }}</dd>
+          </div>
+        }
+        <div class="confirmacao__total">
+          <dt>Total · pagamento simulado em 10x</dt>
+          <dd>{{ p.total | currency: 'BRL' }}</dd>
+        </div>
+      </dl>
+
+      <p class="confirmacao__email">O resumo foi enviado para {{ email() }}.</p>
+      <p class="pequeno suave confirmacao__nota">Pagamento e envio de e-mail são simulados: a API não trata cartão nem mensagens.</p>
+
+      <div class="acoes">
+        <a class="btn btn--escuro" [routerLink]="['/pedidos', p.id]">Ver detalhes do pedido</a>
+        <a class="btn btn--contorno" routerLink="/pacotes">Voltar à loja</a>
+      </div>
+    </section>
+  }
+</div>

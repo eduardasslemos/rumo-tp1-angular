@@ -1,0 +1,72 @@
+<header class="topo">
+  <p class="sobrelinha">Painel admin</p>
+  <h1>Pedidos</h1>
+</header>
+
+<div class="chips">
+  <span class="chip chip--petroleo">Todos · {{ filtradas().length }}</span>
+</div>
+
+<div class="ferramentas">
+  <div class="campo busca">
+    <label for="busca" class="so-leitor">Pesquisar pedidos</label>
+    <input id="busca" type="search" placeholder="Pesquisar por número do pedido ou nome do cliente" autocomplete="off"
+      [ngModel]="busca()" (ngModelChange)="busca.set($event)">
+  </div>
+  <div class="campo">
+    <label for="periodo">Período</label>
+    <select id="periodo" [ngModel]="periodo()" (ngModelChange)="periodo.set($event)">
+      @for (p of periodos; track p.valor) {
+        <option [value]="p.valor">{{ p.rotulo }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+@if (carregando()) {
+  <p class="carregando">Carregando pedidos…</p>
+} @else if (erro()) {
+  <app-alerta tipo="erro">{{ erro() }}</app-alerta>
+} @else {
+  <div class="tabela-rolagem">
+    <table class="tabela">
+      <caption class="so-leitor">Pedidos de todos os clientes, do mais recente para o mais antigo</caption>
+      <thead>
+        <tr>
+          <th scope="col">Pedido</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Pacote</th>
+          <th scope="col">Data</th>
+          <th scope="col">Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (linha of filtradas(); track linha.pedido.id) {
+          <tr class="clicavel" (click)="abrir(linha.pedido)">
+            <td class="forte sem-quebra">
+              <a [routerLink]="['/pedidos', linha.pedido.id]" (click)="$event.stopPropagation()">#{{ linha.pedido.codigo }}</a>
+            </td>
+            <td>{{ linha.cliente }}</td>
+            <td>{{ linha.pacote }}</td>
+            <td class="sem-quebra">{{ linha.pedido.criado_em | dataHora | date: 'dd/MM/yyyy' }}</td>
+            <td class="forte sem-quebra">{{ linha.pedido.total | currency: 'BRL' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="vazio-tabela">
+              @if (linhas().length === 0) {
+                Nenhum pedido foi feito ainda. Faça uma compra na loja (<a routerLink="/pacotes">Ver loja</a>) e ela aparece aqui.
+              } @else {
+                Nenhum pedido combina com a busca e o período escolhidos.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="pequeno suave" style="margin-top: 14px">
+    A API não tem uma lista geral de pedidos: esta tela junta o histórico de cada cliente.
+    A busca e o período filtram aqui mesmo, no navegador.
+  </p>
+}

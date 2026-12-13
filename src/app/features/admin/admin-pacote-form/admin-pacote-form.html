@@ -1,0 +1,268 @@
+<header class="topo">
+  <p class="trilha"><a routerLink="/admin/pacotes">Pacotes</a> / Cadastrar pacote</p>
+  <p class="sobrelinha">Painel admin</p>
+  <h1>Cadastrar pacote</h1>
+</header>
+
+@if (criado(); as p) {
+  <section class="cartao confirmacao" aria-live="polite">
+    <app-alerta tipo="sucesso">
+      Pacote <strong>{{ p.destino }}</strong> cadastrado com {{ p.saidas.length }}
+      {{ p.saidas.length === 1 ? 'data de saída' : 'datas de saída' }}.
+    </app-alerta>
+    @if (p.ativo) {
+      <p>Ele já está publicado no catálogo da loja.</p>
+    } @else {
+      <app-alerta tipo="info">
+        O pacote foi salvo como <strong>inativo</strong>: não aparece no catálogo nem na lista "Gerenciar pacotes",
+        e a API ainda não permite ativá-lo depois.
+      </app-alerta>
+    }
+    <div class="linha">
+      @if (p.ativo) {
+        <a class="btn btn--petroleo" [routerLink]="['/pacotes', p.id]">Ver no catálogo</a>
+      }
+      <button type="button" class="btn btn--contorno" (click)="recomecar()">Cadastrar outro</button>
+      <a class="link" routerLink="/admin/pacotes">Voltar para Gerenciar pacotes</a>
+    </div>
+  </section>
+} @else {
+  <div class="colunas">
+    <!-- (input): ao voltar a digitar, o aviso de erro do topo some -->
+    <form class="pilha" [formGroup]="form" (ngSubmit)="salvar()" (input)="erroTopo.set(null)" novalidate>
+      @if (erroTopo()) {
+        <app-alerta tipo="erro">{{ erroTopo() }}</app-alerta>
+      }
+
+      <!-- Informações -->
+      <section class="cartao" aria-labelledby="t-info">
+        <h2 id="t-info" class="titulo-secao">Informações</h2>
+        <div class="grade-form">
+          <div class="campo col-12" [class.campo--erro]="erroDe('destino')">
+            <label for="destino">Destino</label>
+            <input id="destino" type="text" formControlName="destino" maxlength="100" placeholder="Ex.: Salar de Uyuni">
+            @if (erroDe('destino'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+          </div>
+          <div class="campo col-6" [class.campo--erro]="erroDe('estadoPais')">
+            <label for="estado-pais">Estado ou país</label>
+            <input id="estado-pais" type="text" formControlName="estadoPais" maxlength="100" placeholder="Ex.: Bolívia">
+            @if (erroDe('estadoPais'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+          </div>
+          <div class="campo col-6" [class.campo--erro]="erroDe('categoria')">
+            <label for="categoria">Tipo de viagem</label>
+            <select id="categoria" formControlName="categoria">
+              <option value="">Escolha a categoria</option>
+              @for (c of categorias; track c.valor) { <option [value]="c.valor">{{ c.rotulo }}</option> }
+            </select>
+            @if (erroDe('categoria'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+          </div>
+          <div class="campo col-6" [class.campo--erro]="erroDe('dias')">
+            <label for="dias">Dias</label>
+            <input id="dias" type="number" formControlName="dias" min="1" max="60" step="1" inputmode="numeric">
+            @if (erroDe('dias'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+          </div>
+          <div class="campo col-6" [class.campo--erro]="erroDe('noites')">
+            <label for="noites">Noites</label>
+            <input id="noites" type="number" formControlName="noites" min="0" max="60" step="1" inputmode="numeric">
+            @if (erroDe('noites'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+          </div>
+          <div class="campo col-6" [class.campo--erro]="erroDe('cidadeSaida')">
+            <label for="cidade-saida">Cidade de saída</label>
+            <input id="cidade-saida" type="text" formControlName="cidadeSaida" maxlength="100" list="cidades-sugeridas">
+            <datalist id="cidades-sugeridas">
+              @for (c of cidadesSugeridas; track c) { <option [value]="c"></option> }
+            </datalist>
+            @if (erroDe('cidadeSaida'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+          </div>
+          <div class="campo col-6" [class.campo--erro]="erroDe('hospedagem')">
+            <label for="hospedagem">Hospedagem</label>
+            <input id="hospedagem" type="text" formControlName="hospedagem" maxlength="150" placeholder="Ex.: Hotel 4 estrelas - no centro">
+            @if (erroDe('hospedagem'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+          </div>
+          <div class="campo col-12" [class.campo--erro]="erroDe('descricao')">
+            <label for="descricao">Descrição <span class="rotulo-opcional">(opcional)</span></label>
+            <textarea id="descricao" formControlName="descricao" maxlength="1000" rows="3"></textarea>
+            @if (erroDe('descricao'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+          </div>
+        </div>
+      </section>
+
+      <!-- Roteiro -->
+      <section class="cartao" aria-labelledby="t-roteiro">
+        <h2 id="t-roteiro" class="titulo-secao">Roteiro <span class="rotulo-opcional pequeno">(opcional)</span></h2>
+        <ol class="roteiro" formArrayName="roteiro">
+          @for (dia of roteiro.controls; track dia) {
+            <li [formGroupName]="$index">
+              <span class="roteiro__numero" aria-hidden="true">{{ $index + 1 }}</span>
+              <div class="roteiro__campos">
+                <div class="campo" [class.campo--erro]="erroTitulo($index)">
+                  <label [for]="'dia-titulo-' + $index">Título do dia {{ $index + 1 }}</label>
+                  <input [id]="'dia-titulo-' + $index" type="text" formControlName="titulo" maxlength="150">
+                  @if (erroTitulo($index)) { <span class="campo__erro">Informe o título (até 150 caracteres).</span> }
+                </div>
+                <div class="campo">
+                  <label [for]="'dia-desc-' + $index">Descrição <span class="rotulo-opcional">(opcional)</span></label>
+                  <input [id]="'dia-desc-' + $index" type="text" formControlName="descricao" maxlength="500">
+                </div>
+              </div>
+              <button type="button" class="link pequeno" (click)="roteiro.removeAt($index)"
+                [attr.aria-label]="'Remover dia ' + ($index + 1)">Remover</button>
+            </li>
+          }
+        </ol>
+        <div class="linha">
+          <button type="button" class="btn btn--contorno btn--pequeno" (click)="adicionarDia()" [disabled]="!podeAdicionarDia()">
+            + Adicionar dia
+          </button>
+          <span class="campo__ajuda">
+            @if (form.hasError('roteiroMaiorQueDias')) {
+              <strong>O roteiro tem mais dias do que o pacote: remova dias ou aumente a duração.</strong>
+            } @else if (!form.controls.dias.value) {
+              Informe o número de dias para montar o roteiro.
+            } @else {
+              {{ roteiro.length }} de {{ form.controls.dias.value }} dias preenchidos.
+            }
+          </span>
+        </div>
+      </section>
+
+      <!-- Preços e vagas -->
+      <section class="cartao" aria-labelledby="t-precos">
+        <h2 id="t-precos" class="titulo-secao">Preços e vagas</h2>
+        <div class="grade-form">
+          <div class="campo col-6" [class.campo--erro]="erroDe('preco')">
+            <label for="preco">Preço por pessoa (R$)</label>
+            <input id="preco" type="number" formControlName="preco" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00">
+            @if (erroDe('preco'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+          </div>
+          <div class="campo col-6" [class.campo--erro]="erroDe('vagas')">
+            <label for="vagas">Vagas por data</label>
+            <input id="vagas" type="number" formControlName="vagas" min="0" max="100000" step="1" inputmode="numeric">
+            @if (erroDe('vagas'); as msg) { <span class="campo__erro">{{ msg }}</span> }
+            <span class="campo__ajuda">Todas as datas de saída recebem esta quantidade de vagas.</span>
+          </div>
+        </div>
+
+        <fieldset class="datas" formArrayName="datas">
+          <legend class="rotulo">Datas de saída</legend>
+          <div class="datas__lista">
+            @for (data of datas.controls; track data) {
+              <div class="campo datas__item" [class.campo--erro]="erroData($index)">
+                <label class="so-leitor" [for]="'data-' + $index">Data de saída {{ $index + 1 }}</label>
+                <div class="datas__linha">
+                  <input [id]="'data-' + $index" type="date" [formControlName]="$index" [min]="hoje">
+                  @if (datas.length > 1) {
+                    <button type="button" class="remover" (click)="datas.removeAt($index)"
+                      [attr.aria-label]="'Remover data ' + ($index + 1)">×</button>
+                  }
+                </div>
+                @if (erroData($index); as msg) { <span class="campo__erro">{{ msg }}</span> }
+              </div>
+            }
+            <button type="button" class="btn btn--contorno btn--pequeno" (click)="adicionarData()" [disabled]="datas.length >= maxSaidas">
+              + Adicionar data
+            </button>
+          </div>
+          @if (erroDatasRepetidas()) {
+            <span class="campo__erro">Há datas repetidas: cada data de saída só pode aparecer uma vez.</span>
+          }
+        </fieldset>
+      </section>
+
+      <!-- O que inclui -->
+      <section class="cartao" aria-labelledby="t-inclui">
+        <h2 id="t-inclui" class="titulo-secao">O que inclui</h2>
+        <div class="inclui" formGroupName="inclui">
+          @for (item of itens; track item.chave) {
+            <label class="marcar">
+              <input type="checkbox" [formControlName]="item.chave">
+              {{ item.texto }}
+            </label>
+          }
+        </div>
+
+        <p class="campo__ajuda">
+          Não está incluso (a API monta essa lista com os itens desmarcados):
+          <strong>{{ naoIncluso().length ? naoIncluso().join(', ') : 'nada (tudo incluso)' }}</strong>.
+        </p>
+      </section>
+
+      <!-- Fotos -->
+      <section class="cartao" aria-labelledby="t-fotos">
+        <h2 id="t-fotos" class="titulo-secao">Fotos</h2>
+        <app-alerta tipo="info">
+          A API não tem upload de arquivos: informe links (http ou https) das imagens. A primeira vira a capa. Máximo de {{ maxFotos }} fotos.
+        </app-alerta>
+        <ul class="fotos" formArrayName="fotos">
+          @for (foto of fotos.controls; track foto) {
+            <li>
+              <div class="fotos__previa">
+                @if (linkValido($index)) {
+                  <img appFotoReserva [src]="foto.value" [alt]="'Pré-visualização da foto ' + ($index + 1)">
+                } @else {
+                  <span>Foto {{ $index + 1 }}</span>
+                }
+              </div>
+              <div class="campo" [class.campo--erro]="erroFoto($index)">
+                <label [for]="'foto-' + $index">{{ $index === 0 ? 'Link da foto 1 (capa)' : 'Link da foto ' + ($index + 1) }}</label>
+                <input [id]="'foto-' + $index" type="url" [formControlName]="$index" maxlength="500" placeholder="https://…">
+                @if (erroFoto($index)) { <span class="campo__erro">Informe um link http(s) válido.</span> }
+              </div>
+              @if (fotos.length > 1) {
+                <button type="button" class="link pequeno" (click)="fotos.removeAt($index)"
+                  [attr.aria-label]="'Remover foto ' + ($index + 1)">Remover</button>
+              }
+            </li>
+          }
+        </ul>
+        <button type="button" class="btn btn--contorno btn--pequeno" (click)="adicionarFoto()" [disabled]="fotos.length >= maxFotos">
+          + Adicionar foto
+        </button>
+      </section>
+
+      <!-- Publicar -->
+      <section class="cartao publicar">
+        <div>
+          <p class="rotulo" id="t-publicar">Publicar no catálogo</p>
+          <p class="pequeno suave">Desligado: o pacote fica salvo mas não aparece para os clientes.</p>
+        </div>
+        <label class="alternar">
+          <input type="checkbox" formControlName="ativo" role="switch" aria-labelledby="t-publicar">
+          <span aria-hidden="true"></span>
+          {{ form.controls.ativo.value ? 'Ativo' : 'Inativo' }}
+        </label>
+      </section>
+
+      <div class="rodape-form">
+        <a class="link cancelar" routerLink="/admin/pacotes">Cancelar</a>
+        <button type="submit" class="btn btn--petroleo" [disabled]="enviando()">
+          {{ enviando() ? 'Salvando…' : 'Salvar pacote' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Prévia no catálogo -->
+    @let pv = previaCard();
+    <aside class="previa" aria-label="Prévia no catálogo">
+      <p class="sobrelinha previa__titulo">Prévia no catálogo</p>
+      <div class="previa__card">
+        <img appFotoReserva [src]="pv.foto" alt="">
+        <div>
+          <p class="sobrelinha pequeno">{{ pv.estadoPais }}</p>
+          <p class="previa__destino">{{ pv.destino }}</p>
+          <p class="pequeno suave">
+            {{ pv.dias ?? '–' }} dias · {{ pv.noites ?? '–' }} noites@if (pv.inclui) { · {{ pv.inclui }} }
+          </p>
+          <p class="previa__preco">
+            <span class="pequeno suave">A partir de</span>
+            <strong>{{ pv.preco !== null ? (pv.preco | currency: 'BRL') : 'R$ –' }}</strong>
+            <span class="pequeno suave">/pessoa</span>
+          </p>
+          @if (!pv.ativo) {
+            <p class="pequeno previa__inativo">Inativo: não aparece no catálogo.</p>
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+}

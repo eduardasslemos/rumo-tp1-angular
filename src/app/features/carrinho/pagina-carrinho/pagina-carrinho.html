@@ -1,0 +1,112 @@
+<div class="container pagina">
+  <header class="cabecalho">
+    <h1 class="titulo-pagina">Seu carrinho</h1>
+    @if (carrinho(); as c) {
+      @if (c.itens.length) {
+        <p class="cabecalho__totais">
+          {{ c.total_pacotes }} {{ c.total_pacotes === 1 ? 'pacote' : 'pacotes' }} ·
+          {{ c.total_viajantes }} {{ c.total_viajantes === 1 ? 'viajante' : 'viajantes' }}
+        </p>
+      }
+    }
+  </header>
+
+  <div class="avisos pilha">
+    @if (aviso(); as a) {
+      <app-alerta [tipo]="a.tipo" [fechavel]="true" (fechar)="aviso.set(null)">{{ a.texto }}</app-alerta>
+    }
+    @if (erroAcao()) {
+      <app-alerta tipo="erro" [fechavel]="true" (fechar)="erroAcao.set(null)">{{ erroAcao() }}</app-alerta>
+    }
+    @if (previa(); as p) {
+      <app-alerta tipo="erro">
+        <strong>Não dá para finalizar a compra agora:</strong>
+        <ul class="problemas">
+          @for (problema of p.problemas; track $index) {
+            <li>{{ problema }}</li>
+          }
+        </ul>
+        Ajuste ou remova os itens destacados e tente de novo.
+      </app-alerta>
+    }
+  </div>
+
+  @if (carregando()) {
+    <p class="carregando">Carregando carrinho…</p>
+  } @else if (erroCarga()) {
+    <app-alerta tipo="erro">{{ erroCarga() }}</app-alerta>
+    <p class="tentar"><button type="button" class="btn btn--contorno" (click)="carregar()">Tentar de novo</button></p>
+  } @else if (vazio()) {
+    <app-estado-vazio titulo="Seu carrinho está vazio" texto="Escolha um pacote, a data de saída e quantas pessoas vão. Ele aparece aqui.">
+      <a class="btn btn--escuro" routerLink="/pacotes">Ver pacotes</a>
+    </app-estado-vazio>
+  } @else if (carrinho(); as c) {
+    <div class="colunas">
+      <div>
+        <ul class="itens">
+          @for (item of c.itens; track item.saida_id) {
+            <li class="cartao item" [class.item--problema]="problemaDe(item)">
+              <a [routerLink]="['/pacotes', item.pacote_id]" class="item__foto" tabindex="-1" aria-hidden="true">
+                <img appFotoReserva [src]="item.foto_capa ?? fotoReserva" alt="" width="800" height="600" loading="lazy">
+              </a>
+
+              <div class="item__dados">
+                <p class="sobrelinha">{{ item.estado_pais }}</p>
+                <h2><a [routerLink]="['/pacotes', item.pacote_id]">{{ item.destino }}</a></h2>
+                <p class="suave">{{ item.dias }} {{ item.dias === 1 ? 'dia' : 'dias' }} · {{ item.noites }} {{ item.noites === 1 ? 'noite' : 'noites' }}</p>
+                <p class="suave">
+                  {{ item.data_saida | date: 'dd/MM' }} a {{ item.data_retorno | date: 'dd/MM' }} · saída {{ item.cidade_saida }}
+                </p>
+                @if (problemaDe(item); as problema) {
+                  <p class="item__problema" role="alert">{{ problema }}</p>
+                }
+                <button type="button" class="link item__remover" (click)="remover(item)" [disabled]="ocupado() !== null || finalizando()"
+                  [attr.aria-label]="'Remover ' + item.destino + ' do carrinho'">Remover</button>
+              </div>
+
+              <div class="item__valores">
+                <span class="rotulo pequeno">Viajantes</span>
+                <app-quantidade-controle [valor]="item.viajantes" [max]="1000" [desabilitado]="ocupado() !== null || finalizando()"
+                  [rotulo]="'viajantes de ' + item.destino" (mudou)="alterarViajantes(item, $event)" />
+                <p class="item__conta suave">{{ item.viajantes }} x {{ item.preco_pessoa | currency: 'BRL' }}</p>
+                <p class="item__subtotal">{{ item.subtotal | currency: 'BRL' }}</p>
+              </div>
+            </li>
+          }
+        </ul>
+
+        <app-alerta tipo="info" class="regra">
+          Cada pacote e data entra uma única vez no carrinho. Para levar mais gente, ajuste o número de viajantes.
+        </app-alerta>
+      </div>
+
+      <aside class="cartao resumo" aria-labelledby="t-resumo">
+        <h2 id="t-resumo">Resumo</h2>
+        <dl>
+          @for (item of c.itens; track item.saida_id) {
+            <div>
+              <dt>{{ item.destino }} · {{ item.viajantes }} {{ item.viajantes === 1 ? 'viajante' : 'viajantes' }}</dt>
+              <dd>{{ item.subtotal | currency: 'BRL' }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Taxas de embarque</dt>
+            <dd>inclusas</dd>
+          </div>
+          <div class="resumo__total">
+            <dt>Total</dt>
+            <dd>{{ c.total | currency: 'BRL' }}</dd>
+          </div>
+        </dl>
+        <p class="resumo__parcelas suave">ou 10x de {{ parcela() | currency: 'BRL' }} sem juros</p>
+
+        <button type="button" class="btn btn--escuro btn--bloco btn--grande" (click)="finalizar()"
+          [disabled]="finalizando() || ocupado() !== null">
+          {{ finalizando() ? 'Finalizando…' : 'Finalizar compra' }}
+        </button>
+        <a class="btn btn--contorno btn--bloco btn--grande" routerLink="/pacotes">Continuar comprando</a>
+        <p class="pequeno suave">Pagamento simulado: ao finalizar, o pedido já nasce confirmado.</p>
+      </aside>
+    </div>
+  }
+</div>

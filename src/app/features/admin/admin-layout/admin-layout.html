@@ -1,0 +1,22 @@
+<div class="admin">
+  <aside class="lateral">
+    <a routerLink="/admin" class="logo" aria-label="rumo. — painel admin">rumo<span>.</span></a>
+    <p class="lateral__titulo">Painel admin</p>
+
+    <nav class="lateral__menu" aria-label="Painel admin">
+      <a routerLink="/admin/pacotes" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">Gerenciar pacotes</a>
+      <a routerLink="/admin/pacotes/novo" routerLinkActive="ativo">Cadastrar pacote</a>
+      <a routerLink="/admin/clientes" routerLinkActive="ativo">Clientes</a>
+      <a routerLink="/admin/pedidos" routerLinkActive="ativo">Pedidos</a>
+    </nav>
+
+    <nav class="lateral__saida" aria-label="Sair do painel">
+      <a routerLink="/">Ver loja</a>
+      <a routerLink="/" title="Sair é só visual: a API não tem login">Sair</a>
+    </nav>
+  </aside>
+
+  <main class="conteudo">
+    <router-outlet />
+  </main>
+</div>

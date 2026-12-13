@@ -1,0 +1,25 @@
+.rodape { background: var(--petroleo); color: #dbe7e4; padding: 52px 0 46px; font-size: 0.92rem; }
+
+.rodape__conteudo { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+
+.rodape__logo {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.8rem;
+  color: #fff;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.rodape__logo span { color: var(--laranja); }
+
+.rodape__colunas { display: flex; gap: 56px; }
+
+.rodape nav { display: flex; flex-direction: column; gap: 4px; }
+
+.rodape h2 { font-family: var(--fonte-texto); font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+
+.rodape a { color: #dbe7e4; text-decoration: none; }
+.rodape a:hover { color: #fff; text-decoration: underline; }
+
+.rodape__admin { margin-top: 10px; font-size: 0.8rem; opacity: 0.7; }

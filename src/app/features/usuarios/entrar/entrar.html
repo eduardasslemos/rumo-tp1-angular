@@ -1,0 +1,45 @@
+<div class="container pagina">
+  <div class="colunas">
+    <section class="cartao cartao--escuro boas-vindas">
+      <div>
+        <p class="sobrelinha">Sua conta rumo.</p>
+        <h1>Bom te ver <span class="destaque--apagado">de novo.</span></h1>
+        <p>Entre para finalizar sua reserva, acompanhar suas viagens e editar seus dados.</p>
+      </div>
+      <div class="boas-vindas__fotos" aria-hidden="true">
+        <img appFotoReserva src="https://picsum.photos/seed/rumo-entrar-1/480/400" alt="" width="480" height="400">
+        <img appFotoReserva src="https://picsum.photos/seed/rumo-entrar-2/480/400" alt="" width="480" height="400">
+      </div>
+    </section>
+
+    <section class="cartao acesso" aria-labelledby="t-entrar">
+      <h2 id="t-entrar">Entrar</h2>
+      <p class="suave">Use o e-mail e a senha do seu cadastro.</p>
+
+      <form class="pilha" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+        @if (mensagem()) {
+          <app-alerta tipo="info">{{ mensagem() }}</app-alerta>
+        }
+
+        <div class="campo" [class.campo--erro]="invalido('email')">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" formControlName="email" autocomplete="email"
+            [attr.aria-invalid]="invalido('email')" aria-describedby="e-email">
+          @if (invalido('email')) { <span id="e-email" class="campo__erro">Informe um e-mail válido.</span> }
+        </div>
+
+        <div class="campo" [class.campo--erro]="invalido('senha')">
+          <label for="senha">Senha</label>
+          <input id="senha" type="password" formControlName="senha" autocomplete="current-password"
+            [attr.aria-invalid]="invalido('senha')" aria-describedby="e-senha">
+          @if (invalido('senha')) { <span id="e-senha" class="campo__erro">Informe a senha.</span> }
+          <a class="link pequeno esqueci" routerLink="/esqueci-senha">Esqueci minha senha</a>
+        </div>
+
+        <button type="submit" class="btn btn--escuro btn--bloco btn--grande">Entrar</button>
+      </form>
+
+      <p class="suave criar">Ainda não tem conta? <a class="link" routerLink="/cadastro">Criar cadastro</a></p>
+    </section>
+  </div>
+</div>

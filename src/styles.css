@@ -1,0 +1,323 @@
+/* ==========================================================================
+   rumo. — estilos globais. Todas as cores do protótipo ficam nas variáveis abaixo.
+   ========================================================================== */
+:root {
+  /* cores */
+  --fundo: #f6f4ef;              /* Off-white quente das páginas */
+  --branco: #ffffff;
+  --grafite: #3f3f3f;            /* botões e blocos escuros */
+  --grafite-escuro: #2b2b2b;
+  --petroleo: #123d3b;           /* footer, sidebar do admin, logo */
+  --petroleo-claro: #1d5754;
+  --laranja: #f0912b;            /* ponto do logo */
+  --terracota: #b5452a;          /* palavras de destaque em itálico */
+  --tinta: #1d1d1b;
+  --tinta-suave: #5a6462;
+  --tinta-apagada: #8a9390;
+  --borda: #c6ccc9;
+  --cinza-claro: #f2f3f2;
+  --cinza-faixa: #dcdfdd;        /* faixas de aviso */
+  --verde-sucesso: #1e5e3c;
+  --verde-sucesso-fundo: #dff1e6;
+  --vermelho-erro: #b5452a;
+  --vermelho-erro-fundo: #fde8e8;
+
+  /* formas */
+  --raio: 22px;
+  --raio-medio: 16px;
+  --raio-campo: 12px;
+  --sombra: 0 14px 34px rgba(18, 61, 59, 0.1);
+  --largura: 1240px;
+
+  /* tipografia */
+  --fonte-titulo: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --fonte-texto: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+html, body { min-height: 100%; margin: 0; }
+
+body {
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--tinta);
+}
+
+p { margin: 0; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+
+/* ---- estrutura ---------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* só em cima e embaixo: o espaço dos lados vem da .container */
+.pagina { padding-top: 40px; padding-bottom: 72px; }
+
+.cartao {
+  background: var(--branco);
+  border-radius: var(--raio);
+  padding: 30px 32px;
+}
+
+.cartao--escuro { background: var(--petroleo); color: #fff; }
+.cartao--escuro h1, .cartao--escuro h2, .cartao--escuro h3 { color: #fff; }
+
+/* ---- textos ------------------------------------------------------------- */
+.sobrelinha {
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.titulo-pagina { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+.titulo-secao { font-size: 1.6rem; margin-bottom: 18px; }
+
+/* palavra de destaque em itálico terracota ("Crie sua conta") */
+.destaque { font-style: italic; color: var(--terracota); font-weight: 500; }
+/* variação apagada usada sobre blocos escuros ("agora?", "de novo.") */
+.destaque--apagado { font-style: italic; color: #ED715A; font-weight: 500; }
+
+.suave { color: var(--tinta-suave); }
+.pequeno { font-size: 0.86rem; }
+
+.link {
+  color: var(--petroleo);
+  font-weight: 600;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ---- botões ------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.btn--escuro { background: var(--petroleo); color: #fff; }
+.btn--escuro:hover:not(:disabled) { background: var(--petroleo-claro); }
+
+.btn--petroleo { background: var(--petroleo); color: #fff; }
+.btn--petroleo:hover:not(:disabled) { background: var(--petroleo-claro); }
+
+.btn--contorno { background: #fff; color: var(--tinta); border-color: var(--petroleo); }
+.btn--contorno:hover:not(:disabled) { background: var(--petroleo-claro); }
+
+.btn--bloco { width: 100%; }
+.btn--grande { min-height: 56px; font-size: 1rem; }
+.btn--pequeno { min-height: 38px; padding: 0 16px; font-size: 0.86rem; border-radius: 10px; }
+.btn--pilula { border-radius: 999px; }
+
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ---- chips -------------------------------------------------------------- */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: #fff;
+  color: var(--tinta);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.chip:hover { border-color: var(--petroleo); }
+.chip--ativo, .chip[aria-pressed='true'] { background: var(--petroleo); border-color: var(--petroleo); color: #fff; } 
+.chip--estatico { cursor: default; min-height: 34px; font-size: 0.84rem; font-weight: 500; border-color: transparent; }
+
+/* ---- formulários -------------------------------------------------------- */
+.campo { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.campo > label, .rotulo {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.rotulo-opcional { font-weight: 400; color: var(--tinta-suave); }
+
+.campo input, .campo select, .campo textarea,
+.entrada {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-campo);
+  background: #fff;
+  color: var(--tinta);
+}
+
+.campo textarea { min-height: 96px; resize: vertical; }
+
+.campo select, select.entrada {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231d1d1b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+
+.campo input:disabled, .campo select:disabled, .campo textarea:disabled {
+  background: var(--cinza-claro);
+  color: var(--tinta-apagada);
+}
+
+.campo input::placeholder, .campo textarea::placeholder { color: var(--tinta-apagada); }
+
+/* campo com erro, como no protótipo: fundo cinza e borda escura */
+.campo--erro input, .campo--erro select, .campo--erro textarea {
+  background: var(--cinza-claro);
+  border-color: var(--terracota);
+  border-width: 1.5px;
+}
+
+.campo__erro { font-size: 0.8rem; color: var(--terracota); font-weight: 500; }
+.campo__ajuda { font-size: 0.8rem; color: var(--tinta-suave); }
+
+.grade-form { display: grid; gap: 20px 18px; grid-template-columns: repeat(12, 1fr); }
+.col-12 { grid-column: span 12; }
+.col-8 { grid-column: span 8; }
+.col-6 { grid-column: span 6; }
+.col-5 { grid-column: span 5; }
+.col-4 { grid-column: span 4; }
+.col-3 { grid-column: span 3; }
+.col-2 { grid-column: span 2; }
+
+.marcar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.marcar input { width: 18px; height: 18px; accent-color: var(--petroleo); flex: none; }
+
+/* ---- tabelas ------------------------------------------------------------ */
+.tabela-rolagem {
+  overflow-x: auto;
+  background: #fff;
+  border-radius: var(--raio);
+}
+
+.tabela { width: 100%; border-collapse: collapse; min-width: 640px; }
+
+.tabela th {
+  text-align: left;
+  padding: 16px 24px;
+  background: #f4f6f5;
+  color: var(--tinta-suave);
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.tabela td { padding: 18px 24px; border-top: 1px solid #b9bfbc; vertical-align: middle; }
+.tabela tbody tr:first-child td { border-top: 0; }
+.tabela .forte { font-weight: 700; }
+.tabela tr.clicavel { cursor: pointer; }
+.tabela tr.clicavel:hover td { background: #f7f9f8; }
+
+/* ---- utilidades --------------------------------------------------------- */
+.carregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 56px 16px;
+  color: var(--tinta-suave);
+}
+
+.carregando::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid var(--borda);
+  border-top-color: var(--petroleo);
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.pilha { display: flex; flex-direction: column; gap: 20px; }
+.linha { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.espaco-entre { justify-content: space-between; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--verde-sucesso-fundo);
+  color: var(--verde-sucesso);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* O Angular Material só é usado em ícones e tooltip: aqui ele herda a tipografia do site. */
+.mat-icon { vertical-align: middle; }
+.mat-mdc-tooltip { font-family: var(--fonte-texto); }
+
+/* ---- responsivo --------------------------------------------------------- */
+@media (max-width: 760px) {
+  .container { padding: 0 16px; }
+  .pagina { padding-top: 26px; padding-bottom: 52px; }
+  .cartao { padding: 22px 18px; border-radius: 18px; }
+  .grade-form { grid-template-columns: 1fr; }
+  .grade-form > * { grid-column: 1 / -1; }
+  .tabela th, .tabela td { padding: 14px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition: none !important; }
+}

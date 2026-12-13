@@ -1,0 +1,68 @@
+<div class="container pagina">
+  <p class="trilha"><a class="link" routerLink="/minhas-viagens">← Minhas viagens</a></p>
+
+  @if (carregando()) {
+    <p class="carregando">Carregando pedido…</p>
+  } @else if (erro()) {
+    <app-alerta tipo="erro">{{ erro() }}</app-alerta>
+  } @else if (pedido(); as p) {
+    <header class="cabecalho">
+      <div>
+        <p class="sobrelinha">Detalhe do pedido</p>
+        <h1 class="titulo-pagina">Pedido <span class="destaque">#{{ p.codigo }}</span></h1>
+      </div>
+      <span class="selo">{{ p.status }}</span>
+    </header>
+
+    <section class="cartao resumo" aria-label="Resumo do pedido">
+      <dl>
+        <div><dt>Data da compra</dt><dd>{{ p.criado_em | dataHora | date: 'dd/MM/yyyy' }} às {{ p.criado_em | dataHora | date: 'HH:mm' }}</dd></div>
+        <div><dt>Status</dt><dd class="status">{{ p.status }}</dd></div>
+        <div><dt>Viajantes</dt><dd>{{ p.total_viajantes }}</dd></div>
+        <div><dt>Total</dt><dd class="total">{{ p.total | currency: 'BRL' }}</dd></div>
+      </dl>
+      @if (p.cancelado_em) {
+        <app-alerta tipo="info">Pedido cancelado em {{ p.cancelado_em | dataHora | date: 'dd/MM/yyyy' }}.</app-alerta>
+      }
+    </section>
+
+    <h2 class="titulo-secao">Viagens deste pedido</h2>
+    <div class="tabela-rolagem">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Pacote</th>
+            <th scope="col">Ida</th>
+            <th scope="col">Volta</th>
+            <th scope="col">Viajantes</th>
+            <th scope="col">Preço por pessoa</th>
+            <th scope="col">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of p.itens; track item.saida_id) {
+            <tr>
+              <td class="forte">{{ item.destino }}</td>
+              <td>{{ item.data_saida | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ item.data_retorno | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ item.viajantes }}</td>
+              <td>{{ item.preco_pessoa | currency: 'BRL' }}</td>
+              <td class="forte">{{ item.subtotal | currency: 'BRL' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">Total · pagamento simulado em 10x</td>
+            <td class="forte">{{ p.total | currency: 'BRL' }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <p class="acoes">
+      <a class="btn btn--escuro" routerLink="/minhas-viagens">Minhas viagens</a>
+      <a class="btn btn--contorno" routerLink="/pacotes">Voltar à loja</a>
+    </p>
+  }
+</div>

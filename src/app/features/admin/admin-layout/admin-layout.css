@@ -1,0 +1,27 @@
+.admin { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; align-items: start; }
+
+.lateral { background: var(--petroleo); color: #dbe7e4; padding: 26px 18px 30px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+
+.logo { font-family: var(--fonte-titulo); font-weight: 700; font-size: 1.9rem; color: #fff; text-decoration: none; line-height: 1; padding-left: 8px; }
+.logo span { color: var(--laranja); }
+.lateral__titulo { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #a9d6cf; padding: 8px 0 22px 8px; }
+
+.lateral__menu { display: flex; flex-direction: column; gap: 6px; padding: 0 14px 30px; border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+.lateral__menu a { display: flex; align-items: center; min-height: 46px; padding: 0 12px; border-radius: 12px; background: var(--petroleo); color: #fff; font-size: 0.82rem; font-weight: 600; text-decoration: none; }
+.lateral__menu a:hover { background: var(--petroleo-claro); }
+.lateral__menu a.ativo { background: #fff; color: var(--tinta); }
+
+.lateral__saida { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px 0; font-size: 0.82rem; }
+.lateral__saida a { color: #fff; text-decoration: none; }
+.lateral__saida a:hover { text-decoration: underline; }
+
+.conteudo { padding: 44px clamp(18px, 5vw, 80px) 72px; min-width: 0; }
+
+@media (max-width: 900px) {
+  .admin { grid-template-columns: minmax(0, 1fr); }
+  .lateral { position: static; height: auto; padding: 18px 16px; }
+  .lateral__titulo { padding-bottom: 14px; }
+  .lateral__menu { flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 0 0 14px; } /* quebra em 2 linhas: todas as abas visíveis */
+  .lateral__menu a { white-space: nowrap; flex: none; }
+  .lateral__saida { flex-direction: row; gap: 22px; padding: 14px 8px 0; }
+}

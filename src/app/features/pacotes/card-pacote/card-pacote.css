@@ -1,0 +1,52 @@
+:host { display: block; height: 100%; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #fff;
+  border-radius: var(--raio);
+  overflow: hidden;
+  border: 1px solid #edf0ee;
+}
+
+.card__foto { position: relative; display: block; aspect-ratio: 10 / 7; background: var(--cinza-faixa); }
+.card__foto img { width: 100%; height: 100%; object-fit: cover; }
+
+.card__categoria, .card__duracao {
+  position: absolute;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.card__categoria { top: 14px; left: 14px; background: #fff; color: var(--tinta); }
+.card__duracao { right: 12px; bottom: 12px; background: rgba(20, 20, 20, 0.88); color: #fff; }
+
+.card__corpo { display: flex; flex-direction: column; flex: 1; padding: 20px 20px 22px; }
+
+.card__local { font-size: 0.72rem; margin-bottom: 8px; }
+.card__destino { font-size: 1.65rem; font-weight: 700; margin-bottom: 10px; }
+
+.card__info { list-style: none; margin: 0 0 18px; padding: 0; color: var(--tinta-suave); font-size: 0.88rem; }
+.card__info li { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.card__info mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--tinta); }
+
+.card__preco {
+  margin-top: auto;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap; /* preço longo: o "/pessoa" desce para a linha de baixo em vez de ser cortado */
+  white-space: nowrap;
+  gap: 0 6px;
+  color: var(--tinta-suave);
+  font-size: 0.86rem;
+  margin-bottom: 14px;
+}
+
+.card__preco span:first-child { flex-basis: 100%; } /* "a partir de" numa linha; preço e "/pessoa" na outra */
+.card__preco strong { font-family: var(--fonte-titulo); font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 700; color: var(--tinta); }
+
+.card__acoes { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
+.card__acoes .btn { padding: 0 10px; min-height: 46px; }

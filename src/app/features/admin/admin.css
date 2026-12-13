@@ -1,0 +1,34 @@
+/* Estilos comuns das telas do painel admin (importado pelos componentes). */
+.topo { margin-bottom: 26px; }
+.topo .sobrelinha { color: var(--tinta); margin-bottom: 2px; }
+.topo h1 { font-size: clamp(2rem, 5vw, 2.7rem); font-weight: 700; }
+.topo--acoes { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+.chip--petroleo { background: var(--petroleo); border-color: var(--petroleo); color: #fff; cursor: default; }
+
+.ferramentas { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(200px, 1fr); gap: 14px; align-items: end; margin: 26px 0 18px; }
+.ferramentas--simples { grid-template-columns: minmax(0, 560px); }
+
+.busca { position: relative; }
+.busca input { padding-left: 46px; }
+.busca::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  bottom: 17px;
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1b' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.tabela a { text-decoration: none; }
+.tabela a:hover { text-decoration: underline; }
+.sem-quebra { white-space: nowrap; }
+.vazio-tabela { text-align: center; color: var(--tinta-suave); padding: 40px 16px !important; }
+/* tabela sem linhas: sem largura mínima e sem títulos de coluna, para a mensagem caber no celular */
+.tabela:has(.vazio-tabela) { min-width: 0; }
+.tabela:has(.vazio-tabela) thead { display: none; }
+
+@media (max-width: 760px) {
+  .ferramentas { grid-template-columns: 1fr; }
+}

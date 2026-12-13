@@ -1,0 +1,74 @@
+<header class="topo topo--acoes">
+  <div>
+    <p class="sobrelinha">Painel admin</p>
+    <h1>Gerenciar pacotes</h1>
+  </div>
+  <a class="btn btn--petroleo" routerLink="/admin/pacotes/novo">Cadastrar pacote</a>
+</header>
+
+<app-alerta tipo="info" class="limitacao">
+  Esta lista é o catálogo da loja. Pacotes inativos ou sem datas futuras com vagas não aparecem aqui,
+  e a API ainda não permite editar nem desativar pacotes.
+</app-alerta>
+
+<div class="chips">
+  <span class="chip chip--petroleo">No catálogo · {{ pacotes().length }}</span>
+</div>
+
+@if (carregando()) {
+  <p class="carregando">Carregando pacotes…</p>
+} @else if (erro()) {
+  <app-alerta tipo="erro">{{ erro() }}</app-alerta>
+} @else {
+  <div class="tabela-rolagem lista">
+    <table class="tabela">
+      <caption class="so-leitor">Pacotes publicados no catálogo</caption>
+      <thead>
+        <tr>
+          <th scope="col">Pacote</th>
+          <th scope="col">Categoria</th>
+          <th scope="col">Duração</th>
+          <th scope="col">Próxima saída</th>
+          <th scope="col">Preço por pessoa</th>
+          <th scope="col">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of pacotes(); track p.id) {
+          <tr>
+            <td>
+              <div class="pacote">
+                <img appFotoReserva [src]="p.foto_capa ?? fotoReserva" alt="" width="64" height="48" loading="lazy">
+                <div>
+                  <a class="forte" [routerLink]="['/pacotes', p.id]">{{ p.destino }}</a>
+                  <span class="suave pequeno">{{ p.estado_pais }}</span>
+                </div>
+              </div>
+            </td>
+            <td>{{ categoria(p.categoria) }}</td>
+            <td class="sem-quebra">{{ p.dias }} {{ p.dias === 1 ? 'dia' : 'dias' }} · {{ p.noites }} {{ p.noites === 1 ? 'noite' : 'noites' }}</td>
+            <td class="sem-quebra">{{ p.proxima_saida | date: 'dd/MM/yyyy' }}</td>
+            <td class="forte sem-quebra">{{ p.preco_pessoa | currency: 'BRL' }}</td>
+            <td>
+              <div class="acoes">
+                <!-- botão desabilitado não dispara tooltip: o tooltip fica no <span> em volta -->
+                <span matTooltip="Sem endpoint na API" tabindex="0" [attr.aria-label]="'Editar ' + p.destino + ': sem endpoint na API'">
+                  <button type="button" class="btn btn--contorno btn--pequeno" disabled>
+                    <mat-icon aria-hidden="true">edit</mat-icon> Editar
+                  </button>
+                </span>
+                <span matTooltip="Sem endpoint na API" tabindex="0" [attr.aria-label]="'Desativar ' + p.destino + ': sem endpoint na API'">
+                  <button type="button" class="btn btn--contorno btn--pequeno" disabled>
+                    <mat-icon aria-hidden="true">visibility_off</mat-icon> Desativar
+                  </button>
+                </span>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="vazio-tabela">Nenhum pacote no catálogo.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

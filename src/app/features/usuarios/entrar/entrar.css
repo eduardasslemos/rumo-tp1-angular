@@ -1,0 +1,22 @@
+.colunas { display: grid; grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr); gap: 68px; align-items: stretch; padding: 20px 0; }
+
+.boas-vindas { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 56px 48px; min-height: 620px; }
+.boas-vindas .sobrelinha { color: #d5d5d5; margin-bottom: 22px; }
+.boas-vindas h1 { font-size: clamp(2.4rem, 4.6vw, 3.9rem); font-weight: 500; margin-bottom: 22px; }
+.boas-vindas p:last-child { max-width: 36ch; }
+.boas-vindas__fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.boas-vindas__fotos img { width: 100%; aspect-ratio: 6 / 5; object-fit: cover; border-radius: 20px; background: #555; }
+
+.acesso { padding: 60px 48px; display: flex; flex-direction: column; justify-content: center; }
+.acesso h2 { font-size: 2.5rem; margin-bottom: 12px; }
+.acesso > .suave { margin-bottom: 30px; }
+.acesso .campo > label { font-size: 1.05rem; }
+.acesso .pilha { gap: 30px; }
+.esqueci { align-self: flex-end; font-weight: 500; }
+.criar { text-align: center; margin-top: 30px; }
+
+@media (max-width: 900px) {
+  .colunas { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 0; }
+  .boas-vindas { min-height: 0; padding: 30px 22px; order: 2; }
+  .acesso { padding: 30px 22px; }
+}

@@ -1,0 +1,91 @@
+.topo { background: #fff; position: sticky; top: 0; z-index: 20; border-bottom: 1px solid #edf0ee; }
+
+.topo__conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 76px;
+}
+
+.logo {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+  color: var(--petroleo);
+  text-decoration: none;
+  line-height: 1;
+}
+
+.logo span { color: var(--laranja); }
+
+.topo__direita { display: flex; align-items: center; gap: 30px; }
+.topo__nav { display: flex; align-items: center; gap: 30px; }
+
+.topo__nav a {
+  color: var(--tinta);
+  text-decoration: none;
+  font-size: 0.98rem;
+  white-space: nowrap;
+}
+
+.topo__nav a:hover, .topo__nav a.ativo { color: var(--petroleo); text-decoration: underline; text-underline-offset: 6px; }
+
+.carrinho {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--petroleo-claro);
+  background: var(--petroleo);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.carrinho mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.carrinho:hover { background: var(--petroleo-claro); }
+/* na própria tela do carrinho o botão aparece contornado, como no protótipo */
+.carrinho--ativo { background: #fff; color: var(--tinta); }
+.carrinho--ativo:hover { background: var(--cinza-claro); }
+
+.topo__menu {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .topo__menu { display: inline-flex; }
+  .topo__direita { gap: 10px; }
+  .carrinho { padding: 0 14px; }
+
+  .topo__nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 16px 18px;
+    background: #fff;
+    border-bottom: 1px solid var(--borda);
+    box-shadow: var(--sombra);
+  }
+
+  .topo__nav--aberto { display: flex; }
+  .topo__nav a { padding: 13px 4px; border-bottom: 1px solid #edf0ee; }
+  .carrinho { margin-top: 14px; justify-content: center; border-bottom: 1.5px solid var(--grafite); }
+}

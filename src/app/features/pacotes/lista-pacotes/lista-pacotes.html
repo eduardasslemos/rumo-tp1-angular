@@ -1,0 +1,172 @@
+<div class="container pagina">
+  <!-- Hero com a busca -->
+  <section class="hero" aria-labelledby="titulo-hero">
+    <div class="hero__texto">
+      <p class="sobrelinha">Pacotes com aéreo e hospedagem</p>
+      <h1 id="titulo-hero">Para onde vamos <span class="destaque--apagado">agora?</span></h1>
+      <p>Escolha o destino, a data e quantas pessoas vão.<br>O resto já está no pacote.</p>
+    </div>
+    <div class="hero__fotos" aria-hidden="true">
+      <img appFotoReserva src="https://picsum.photos/seed/rumo-hero-1/520/640" alt="" width="520" height="640">
+      <img appFotoReserva src="https://picsum.photos/seed/rumo-hero-2/520/300" alt="" width="520" height="300">
+      <img appFotoReserva src="https://picsum.photos/seed/rumo-hero-3/520/300" alt="" width="520" height="300">
+    </div>
+
+    <form class="busca" (ngSubmit)="buscar()" role="search" aria-label="Buscar pacotes">
+      <div class="busca__campo busca__campo--largo">
+        <label for="busca-destino">Destino</label>
+        <input id="busca-destino" name="destino" type="search" placeholder="Praia, cidade ou país" autocomplete="off"
+          [(ngModel)]="filtros.destino">
+      </div>
+      <div class="busca__campo">
+        <label for="busca-mes">Mês de saída</label>
+        <select id="busca-mes" name="mes" [(ngModel)]="filtros.mes">
+          <option value="">Qualquer mês</option>
+          @for (nome of meses; track nome) {
+            <option [value]="$index + 1">{{ nome }}</option>
+          }
+        </select>
+      </div>
+      <div class="busca__campo">
+        <label for="busca-viajantes">Viajantes</label>
+        <select id="busca-viajantes" name="viajantes" [(ngModel)]="filtros.viajantes">
+          @for (n of opcoesViajantes; track n) {
+            <option [value]="n">{{ n }} {{ n === 1 ? 'adulto' : 'adultos' }}</option>
+          }
+        </select>
+      </div>
+      <button type="submit" class="btn btn--escuro btn--grande">Buscar pacotes</button>
+    </form>
+  </section>
+
+  @if (aviso(); as a) {
+    <app-alerta class="faixa" [tipo]="a.tipo" [fechavel]="true" (fechar)="aviso.set(null)">{{ a.texto }}</app-alerta>
+  }
+
+  <!-- Chips de categoria -->
+  <div class="chips categorias" role="group" aria-label="Categorias">
+    <button type="button" class="chip" [attr.aria-pressed]="filtros.categoria === ''" (click)="escolherCategoria('')">Todos</button>
+    @for (c of categorias; track c.valor) {
+      <button type="button" class="chip" [attr.aria-pressed]="filtros.categoria === c.valor"
+        (click)="escolherCategoria(c.valor)">{{ c.plural }}</button>
+    }
+  </div>
+
+  <div class="catalogo">
+    <!-- Filtros laterais -->
+    <aside class="filtros cartao" aria-label="Filtros">
+      <div class="filtros__topo">
+        <h2>Filtros</h2>
+        <button type="button" class="link pequeno" (click)="limpar()">Limpar</button>
+        <button type="button" class="btn btn--contorno btn--pequeno filtros__alternar" (click)="filtrosAbertos.set(!filtrosAbertos())"
+          [attr.aria-expanded]="filtrosAbertos()" aria-controls="corpo-filtros">
+          {{ filtrosAbertos() ? 'Fechar' : 'Mostrar' }}
+        </button>
+      </div>
+
+      <form id="corpo-filtros" class="filtros__corpo" [class.filtros__corpo--aberto]="filtrosAbertos()" (ngSubmit)="buscar()">
+        <div class="campo">
+          <label for="f-destino">Destino</label>
+          <select id="f-destino" name="fDestino" [(ngModel)]="filtros.destino">
+            <option value="">Todos os destinos</option>
+            @for (d of destinos(); track d) {
+              <option [value]="d">{{ d }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="f-preco">Faixa de preço por pessoa</label>
+          <input id="f-preco" name="fPreco" type="range" class="faixa-preco" [min]="precoMinimo" [max]="precoMaximo" step="500"
+            [(ngModel)]="filtros.preco_max">
+          <div class="linha espaco-entre pequeno">
+            <span class="suave">{{ precoMinimo | currency: 'BRL' }}</span>
+            <strong>{{ filtros.preco_max < precoMaximo ? 'até ' + (filtros.preco_max | currency: 'BRL') : 'sem limite' }}</strong>
+          </div>
+        </div>
+
+        <fieldset class="grupo">
+          <legend class="rotulo">Duração</legend>
+          <div class="duracoes">
+            @for (d of duracoes; track d.valor) {
+              <button type="button" class="opcao" [attr.aria-pressed]="filtros.duracao === d.valor" (click)="alternarDuracao(d.valor)">
+                {{ d.rotulo }}
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <div class="campo">
+          <label for="f-cidade">Cidade de saída</label>
+          <select id="f-cidade" name="fCidade" [(ngModel)]="filtros.cidade_saida">
+            <option value="">Todas as cidades</option>
+            @for (c of cidades(); track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+
+        <fieldset class="grupo">
+          <legend class="rotulo">O pacote inclui</legend>
+          @for (item of itensFiltro; track item.chave) {
+            <label class="marcar">
+              <input type="checkbox" [name]="'inclui-' + item.chave" [checked]="filtros.inclui.includes(item.chave)"
+                (change)="alternarInclui(item.chave, $any($event.target).checked)">
+              {{ item.texto }}
+            </label>
+          }
+        </fieldset>
+
+        <button type="submit" class="btn btn--escuro btn--bloco">Aplicar filtros</button>
+      </form>
+    </aside>
+
+    <!-- Resultado -->
+    <section class="resultado" aria-live="polite" [attr.aria-busy]="carregando()">
+      <div class="resultado__topo">
+        <p>
+          @if (!carregando() && !erro()) {
+            <strong>{{ pacotes().length }} {{ pacotes().length === 1 ? 'pacote' : 'pacotes' }}</strong>
+            @if (cidadeUnica()) {
+              <span class="suave"> saindo de {{ cidadeUnica() }}</span>
+            }
+          }
+        </p>
+        <label class="ordenar">
+          <span class="suave">Ordenar</span>
+          <select class="entrada" [(ngModel)]="filtros.ordem" (change)="buscar()" name="ordem">
+            <option value="menor_preco">Menor preço</option>
+            <option value="maior_preco">Maior preço</option>
+          </select>
+        </label>
+      </div>
+
+      @if (carregando()) {
+        <p class="carregando">Carregando pacotes…</p>
+      } @else if (erro()) {
+        <app-alerta tipo="erro">{{ erro() }}</app-alerta>
+        <button type="button" class="btn btn--contorno" (click)="buscar()">Tentar de novo</button>
+      } @else if (pacotes().length === 0) {
+        <div class="cartao vazio">
+          <h2>Nenhum pacote encontrado</h2>
+          <p class="suave">
+            @if (temFiltro()) {
+              Nenhum pacote combina com esses filtros. Tente mudar a busca ou limpar tudo.
+            } @else {
+              O catálogo está sem datas futuras com vagas no momento.
+            }
+          </p>
+          @if (temFiltro()) {
+            <button type="button" class="btn btn--escuro" (click)="limpar()">Limpar filtros</button>
+          }
+        </div>
+      } @else {
+        <div class="grade">
+          @for (p of pacotes(); track p.id) {
+            <app-card-pacote [pacote]="p" />
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

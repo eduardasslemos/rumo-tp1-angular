@@ -1,0 +1,21 @@
+.trilha { margin-bottom: 18px; }
+.trilha .link { text-decoration: none; }
+.cabecalho { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+.cabecalho .sobrelinha { margin-bottom: 8px; }
+.cabecalho h1 { font-size: clamp(1.9rem, 5vw, 3rem); overflow-wrap: anywhere; }
+
+.resumo { margin-bottom: 36px; display: flex; flex-direction: column; gap: 18px; }
+.resumo dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.resumo dt { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tinta-suave); margin-bottom: 4px; }
+.resumo dd { margin: 0; font-weight: 600; font-size: 1.05rem; }
+.resumo .status { text-transform: capitalize; }
+.resumo .total { font-family: var(--fonte-titulo); font-size: 1.7rem; line-height: 1.1; }
+
+.tabela tfoot td { background: #f4f6f5; border-top: 1px solid #b9bfbc; color: var(--tinta-suave); }
+.tabela tfoot td.forte { color: var(--tinta); font-size: 1.1rem; }
+
+.acoes { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
+
+@media (max-width: 760px) {
+  .resumo dl { grid-template-columns: 1fr 1fr; }
+}

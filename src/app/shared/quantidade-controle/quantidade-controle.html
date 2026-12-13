@@ -1,0 +1,7 @@
+<div class="contador" role="group" [attr.aria-label]="'Quantidade de ' + rotulo()">
+  <button type="button" (click)="diminuir()" [disabled]="desabilitado() || valor() <= min()"
+    [attr.aria-label]="'Diminuir ' + rotulo()">−</button>
+  <span class="contador__valor" aria-live="polite">{{ valor() }}</span>
+  <button type="button" (click)="aumentar()" [disabled]="desabilitado() || valor() >= max()"
+    [attr.aria-label]="'Aumentar ' + rotulo()">+</button>
+</div>

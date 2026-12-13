@@ -1,0 +1,13 @@
+<div [class]="'alerta alerta--' + tipo()" [attr.role]="tipo() === 'erro' ? 'alert' : 'status'">
+  <span class="alerta__icone" aria-hidden="true">
+    @switch (tipo()) {
+      @case ('sucesso') { ✓ }
+      @case ('erro') { ✕ }
+      @default { i }
+    }
+  </span>
+  <div class="alerta__texto"><ng-content /></div>
+  @if (fechavel()) {
+    <button type="button" class="alerta__fechar" (click)="fechar.emit()" aria-label="Fechar aviso">×</button>
+  }
+</div>

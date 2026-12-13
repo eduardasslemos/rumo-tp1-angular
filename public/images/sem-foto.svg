@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Sem foto">
+  <rect width="800" height="600" fill="#cfd9d5"/>
+  <path d="M0 470 L210 300 L360 420 L520 250 L800 470 V600 H0Z" fill="#a9bab4"/>
+  <circle cx="610" cy="150" r="52" fill="#eef2f0"/>
+  <text x="400" y="560" font-family="Georgia, serif" font-size="30" fill="#123d3b" text-anchor="middle">rumo.</text>
+</svg>

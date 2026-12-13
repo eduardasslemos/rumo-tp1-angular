@@ -1,0 +1,66 @@
+<p class="trilha pequeno">
+  <a class="link" routerLink="/admin/pedidos">← Pedidos</a> ·
+  <a class="link" routerLink="/admin/clientes">Clientes</a>
+</p>
+
+@if (carregando()) {
+  <p class="carregando">Carregando cliente…</p>
+} @else if (erro()) {
+  <app-alerta tipo="erro">{{ erro() }}</app-alerta>
+} @else if (cliente(); as c) {
+  <header class="topo">
+    <p class="sobrelinha">Painel admin · Cliente</p>
+    <h1>{{ c.nome }}</h1>
+    <p class="suave">Cliente desde {{ c.criado_em | dataHora | date: 'dd/MM/yyyy' }} · {{ pedidos().length }} {{ pedidos().length === 1 ? 'pedido' : 'pedidos' }}</p>
+  </header>
+
+  <section class="cartao" aria-labelledby="t-dados">
+    <h2 id="t-dados" class="titulo-secao">Dados do cliente</h2>
+    <dl class="dados">
+      <div><dt>E-mail</dt><dd>{{ c.email }}</dd></div>
+      <div><dt>Telefone</dt><dd>{{ mascaraTelefone(c.telefone) }}</dd></div>
+      <div><dt>CPF</dt><dd>{{ c.cpf | cpf }}</dd></div>
+      <div><dt>Nascimento</dt><dd>{{ c.data_nascimento | date: 'dd/MM/yyyy' }}</dd></div>
+      <div>
+        <dt>Endereço</dt>
+        <dd>
+          {{ c.endereco.rua }}, {{ c.endereco.numero }}@if (c.endereco.complemento) { – {{ c.endereco.complemento }} }<br>
+          {{ c.endereco.bairro }} · {{ c.endereco.cidade }}/{{ c.endereco.estado }} · CEP {{ mascaraCep(c.endereco.cep) }}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <h2 class="titulo-secao pedidos-titulo">Pedidos de {{ c.nome }}</h2>
+  <div class="tabela-rolagem">
+    <table class="tabela">
+      <caption class="so-leitor">Pedidos deste cliente, do mais recente para o mais antigo</caption>
+      <thead>
+        <tr>
+          <th scope="col">Pedido</th>
+          <th scope="col">Data</th>
+          <th scope="col">Viagens (data de ida)</th>
+          <th scope="col">Viajantes</th>
+          <th scope="col">Status</th>
+          <th scope="col">Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of pedidos(); track p.id) {
+          <tr [class.destacado]="p.id === pedidoDestacado">
+            <td class="forte sem-quebra">#{{ p.codigo }}</td>
+            <td class="sem-quebra">{{ p.criado_em | dataHora | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ viagens(p) }}</td>
+            <td>{{ p.total_viajantes }}</td>
+            <td>{{ p.status }}</td>
+            <td class="forte sem-quebra">{{ p.total | currency: 'BRL' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="vazio-tabela">Este cliente ainda não fez pedidos.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

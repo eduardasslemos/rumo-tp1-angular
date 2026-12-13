@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AvisoService } from '../../../core/services/aviso.service';
 import { mensagemErro } from '../../../core/services/erro-api';
 import { SessaoService } from '../../../core/services/sessao.service';
@@ -36,7 +36,7 @@ type Campo = keyof typeof MENSAGENS; // um dos nomes de campo acima ('nome', 'em
 /** Criar conta (página 3 do protótipo): POST /usuarios com o corpo da seção 6.1. */
 @Component({
   selector: 'app-cadastro',
-  imports: [ReactiveFormsModule, RouterLink, Alerta, FotoReserva],
+  imports: [ReactiveFormsModule, Alerta, FotoReserva],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.css',
 })

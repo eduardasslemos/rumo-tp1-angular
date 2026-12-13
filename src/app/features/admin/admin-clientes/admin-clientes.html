@@ -35,8 +35,10 @@
       </thead>
       <tbody>
         @for (c of filtrados(); track c.id) {
-          <tr>
-            <td class="forte">{{ c.nome }}</td>
+          <tr class="clicavel" (click)="abrir(c)">
+            <td class="forte">
+              <a [routerLink]="['/admin/clientes', c.id]" (click)="$event.stopPropagation()">{{ c.nome }}</a>
+            </td>
             <td>{{ c.email }}</td>
             <td class="sem-quebra">{{ c.cpf | cpf }}</td>
             <td class="sem-quebra">{{ c.telefone }}</td>

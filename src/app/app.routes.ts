@@ -20,6 +20,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/admin-clientes/admin-clientes').then((m) => m.AdminClientes),
       },
       {
+        path: 'clientes/:id',
+        title: 'Cliente · Painel admin · rumo.',
+        loadComponent: () => import('./features/admin/admin-cliente/admin-cliente').then((m) => m.AdminCliente),
+      },
+      {
         path: 'pacotes',
         title: 'Gerenciar pacotes · Painel admin · rumo.',
         loadComponent: () => import('./features/admin/admin-pacotes/admin-pacotes').then((m) => m.AdminPacotes),
@@ -77,16 +82,6 @@ export const routes: Routes = [
         path: 'cadastro',
         title: 'Criar conta · rumo.',
         loadComponent: () => import('./features/usuarios/cadastro/cadastro').then((m) => m.Cadastro),
-      },
-      {
-        path: 'entrar',
-        title: 'Entrar · rumo.',
-        loadComponent: () => import('./features/usuarios/entrar/entrar').then((m) => m.Entrar),
-      },
-      {
-        path: 'esqueci-senha',
-        title: 'Esqueci minha senha · rumo.',
-        loadComponent: () => import('./features/usuarios/esqueci-senha/esqueci-senha').then((m) => m.EsqueciSenha),
       },
       {
         path: 'perfil',

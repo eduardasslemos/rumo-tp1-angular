@@ -140,7 +140,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn--petroleo:hover:not(:disabled) { background: var(--petroleo-claro); }
 
 .btn--contorno { background: #fff; color: var(--tinta); border-color: var(--petroleo); }
-.btn--contorno:hover:not(:disabled) { background: var(--petroleo-claro); }
+.btn--contorno:hover:not(:disabled) { background: var(--petroleo-claro); color: #fff; }
 
 .btn--bloco { width: 100%; }
 .btn--grande { min-height: 56px; font-size: 1rem; }

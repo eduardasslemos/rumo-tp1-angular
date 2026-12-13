@@ -1,0 +1,16 @@
+.trilha { margin-bottom: 14px; }
+.topo .suave { margin-top: 6px; }
+
+/* dados só para leitura: rótulo pequeno em cima, valor embaixo, duas colunas */
+.dados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 18px; margin: 0; }
+.dados dt { font-size: 0.86rem; font-weight: 600; color: var(--tinta-suave); margin-bottom: 4px; }
+.dados dd { margin: 0; font-size: 1.02rem; color: var(--tinta); overflow-wrap: anywhere; }
+
+.pedidos-titulo { margin: 34px 0 14px; }
+
+/* pedido que foi clicado em Admin · Pedidos */
+.tabela tr.destacado td { background: var(--verde-sucesso-fundo); }
+
+@media (max-width: 760px) {
+  .dados { grid-template-columns: 1fr; }
+}

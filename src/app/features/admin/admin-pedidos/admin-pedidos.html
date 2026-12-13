@@ -44,7 +44,7 @@
         @for (linha of filtradas(); track linha.pedido.id) {
           <tr class="clicavel" (click)="abrir(linha.pedido)">
             <td class="forte sem-quebra">
-              <a [routerLink]="['/pedidos', linha.pedido.id]" (click)="$event.stopPropagation()">#{{ linha.pedido.codigo }}</a>
+              <a [routerLink]="['/admin/clientes', linha.pedido.usuario_id]" [queryParams]="{ pedido: linha.pedido.id }" (click)="$event.stopPropagation()">#{{ linha.pedido.codigo }}</a>
             </td>
             <td>{{ linha.cliente }}</td>
             <td>{{ linha.pacote }}</td>

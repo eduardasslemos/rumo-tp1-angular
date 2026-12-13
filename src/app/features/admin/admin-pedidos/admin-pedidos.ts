@@ -24,6 +24,7 @@ interface LinhaPedido {
  *   1) GET /usuarios
  *   2) GET /usuarios/{id}/pedidos de cada usuário, todos juntos com forkJoin
  * A busca e o período são filtros feitos aqui no front.
+ * Clicar num pedido abre Admin · Cliente (o dono do pedido), sem sair do painel.
  */
 @Component({
   selector: 'app-admin-pedidos',
@@ -112,7 +113,8 @@ export class AdminPedidos implements OnInit {
     this.carregando.set(false);
   }
 
+  /** Clicar no pedido abre o cliente dono dele, sem sair do painel (destacando este pedido). */
   abrir(pedido: Pedido): void {
-    this.router.navigate(['/pedidos', pedido.id]);
+    this.router.navigate(['/admin/clientes', pedido.usuario_id], { queryParams: { pedido: pedido.id } });
   }
 }

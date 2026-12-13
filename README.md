@@ -132,14 +132,13 @@ Ao criar uma conta em `/cadastro`, o id devolvido pela API passa a ser o usuári
 | `/pacotes/:id` | Detalhe do pacote: galeria, roteiro, incluso, escolha de data e viajantes (p. 6) | `GET /pacotes/{id}`; ao adicionar: `POST /carrinhos` (só na primeira vez), `GET /carrinhos/{id}`, `POST /carrinhos/{id}/itens` |
 | `/carrinho` | Carrinho e resumo (p. 7) | `GET /carrinhos/{id}`, `PUT /carrinhos/{id}/itens/{saidaId}`, `DELETE /carrinhos/{id}/itens/{saidaId}`, `GET /pedidos/previa/{carrinhoId}`, `POST /pedidos` |
 | `/pedidos/:id/confirmado` | "Viagem reservada!" (p. 8) | `GET /pedidos/{id}` (o id vem da rota, então a tela também funciona com F5) |
-| `/pedidos/:id` | Detalhe do pedido (tela extra) | `GET /pedidos/{id}` |
+| `/pedidos/:id` | Detalhe do pedido do usuário atual (tela extra) | `GET /pedidos/{id}` |
 | `/minhas-viagens` | Próxima viagem e histórico (p. 4) | `GET /usuarios/{id}/pedidos`, `GET /pacotes` (só para foto e cidade de saída) |
 | `/cadastro` | Criar conta (p. 3) | `POST /usuarios`; botão "Buscar CEP" chama o ViaCEP |
-| `/entrar` | Entrar (p. 5) | nenhum (só front) |
-| `/esqueci-senha` | Esqueci minha senha (tela extra) | nenhum (só front) |
-| `/perfil` | Meu perfil (p. 1) | `GET /usuarios/{id}`, `GET /usuarios/{id}/pedidos` (contagem) |
+| `/perfil` | Meu perfil, só leitura (p. 1) | `GET /usuarios/{id}`, `GET /usuarios/{id}/pedidos` (contagem) |
 | `/admin/pedidos` | Admin · Pedidos (p. 9) | `GET /usuarios` + `GET /usuarios/{id}/pedidos` de cada um (`forkJoin`) |
 | `/admin/clientes` | Admin · Clientes (tela extra) | `GET /usuarios` |
+| `/admin/clientes/:id` | Admin · Cliente: dados e pedidos de um cliente (tela extra; abre ao clicar num pedido ou num cliente) | `GET /usuarios/{id}`, `GET /usuarios/{id}/pedidos` |
 | `/admin/pacotes` | Admin · Gerenciar pacotes (tela extra) | `GET /pacotes` |
 | `/admin/pacotes/novo` | Admin · Cadastrar pacote (p. 10) | `POST /pacotes` |
 
@@ -153,10 +152,7 @@ A API não cobre tudo o que o protótipo mostra (seção 9 da documentação). N
 
 | Onde | O que acontece |
 | --- | --- |
-| **Entrar** | Valida o formulário e mostra "Login indisponível: a API ainda não tem autenticação." |
-| **Esqueci minha senha** | Mostra "Se o e-mail estiver cadastrado, você receberá as instruções (simulação)." Nada é enviado. |
 | **Sair** (menu) | Só leva para o início: não existe sessão para encerrar. |
-| **Meu perfil** — salvar e trocar senha | Valida e mostra "Alterações simuladas: a API ainda não permite editar dados." Nada é gravado. |
 | **Pagamento** ("ou 10x de R$ X sem juros" no carrinho, "pagamento simulado em 10x" na confirmação) | Só visual. O pedido já nasce confirmado. A parcela é a única conta: `total / 10`. |
 | **E-mail de confirmação** do pedido | Texto simulado. |
 | **Admin · Gerenciar pacotes** — Editar e Desativar | Botões desabilitados com a dica "Sem endpoint na API". |
@@ -185,8 +181,8 @@ src/
         ├── pacotes/              catálogo, card, detalhe, PacoteService
         ├── carrinho/             página do carrinho, CarrinhoService
         ├── pedidos/              confirmação, detalhe, minhas viagens, PedidoService
-        ├── usuarios/             cadastro, entrar, esqueci a senha, perfil, UsuarioService, CepService
-        └── admin/                layout com barra lateral, pedidos, clientes, pacotes, cadastro de pacote
+        ├── usuarios/             cadastro, perfil, UsuarioService, CepService
+        └── admin/                layout com barra lateral, pedidos, clientes, cliente, pacotes, cadastro de pacote
 ```
 
 `core/` usa dois serviços de `features/` (o `UsuarioService` e o `CarrinhoService`) porque o header precisa do nome do usuário e do número do carrinho em todas as páginas. Cada serviço continua na pasta do assunto dele.
@@ -234,8 +230,9 @@ Quando o enunciado deixava escolha, foi usada a opção mais simples que cumpre 
 14. Erros de digitação do protótipo foram corrigidos nos textos.
 15. Removidos do projeto base: `ProdutoMapper`, os modelos e as telas de produtos genéricos e a API de exemplo que ele usava.
 16. **Código escrito para ser explicado em voz alta.** Nas telas: `ngOnInit` lendo o id da rota com `snapshot.paramMap` e `.subscribe({ next, error })`, sem operadores RxJS (a única exceção é o `forkJoin` do Admin · Pedidos). Os operadores (`tap`, `map`, `catchError`, `of`, `throwError`, `switchMap`) ficam só nos serviços de carrinho, sessão e pedido, com um comentário em cada um. Nos formulários, validadores prontos do Angular (`required`, `email`, `pattern`, `min`, `max`, `requiredTrue`); os próprios (`senhaForte`, `dataFutura`, `dataNaoFutura` e as regras entre campos do cadastro de pacote) existem só onde não há validador pronto.
-17. **Dois tipos de formulário, de propósito.** Filtros e campos soltos sem mensagem de erro usam `[(ngModel)]` (formulário de template): filtros do catálogo, data de saída no detalhe e as buscas do admin (Pedidos e Clientes). Cadastro, perfil, entrar, esqueci a senha e cadastro de pacote usam formulário reativo, porque têm validação campo a campo.
+17. **Dois tipos de formulário, de propósito.** Filtros e campos soltos sem mensagem de erro usam `[(ngModel)]` (formulário de template): filtros do catálogo, data de saída no detalhe e as buscas do admin (Pedidos e Clientes). Cadastro e cadastro de pacote usam formulário reativo, porque têm validação campo a campo.
 18. **Limite de tamanho do CSS por componente** (`angular.json`, `anyComponentStyle`) subiu de 4 kB para 6 kB de aviso: o catálogo e o cadastro de pacote têm um pouco mais de 4 kB de CSS. O limite de erro (8 kB) e o do pacote inicial (500 kB / 1 MB) ficaram como no projeto base; o pacote inicial tem cerca de 380 kB.
+19. **Ajustes da revisão do grupo** (depois de testar o site): (a) **Meu perfil** virou só leitura: saíram "Salvar alterações" e "Alterar senha", que a API não suporta; (b) as telas **Entrar** e **Esqueci minha senha** foram removidas (eram só visuais, sem rota na API), junto com os links "Entrar" do rodapé e "Já tenho conta" do cadastro; (c) no painel, clicar num pedido (Admin · Pedidos) ou num cliente (Admin · Clientes) abre a nova tela **Admin · Cliente** (`/admin/clientes/:id`), em vez de sair para a área da loja, que mostrava as viagens do usuário atual e não as do cliente do pedido.
 
 ---
 
@@ -253,13 +250,13 @@ O projeto foi montado e testado num contêiner Linux (Ubuntu 24.04), com os arqu
 
 ### O que foi testado
 
-Com a API ligada, um teste automático no navegador (script Playwright usado só durante a montagem, **não incluído no ZIP**, porque exigiria instalar o Playwright) percorreu o fluxo completo, com 56 verificações, todas ok. O mesmo caminho pode ser repetido à mão com o roteiro logo abaixo:
+Com a API ligada, um teste automático no navegador (script Playwright usado só durante a montagem, **não incluído no ZIP**, porque exigiria instalar o Playwright) percorreu o fluxo completo, com 59 verificações, todas ok. O mesmo caminho pode ser repetido à mão com o roteiro logo abaixo:
 
 - criar conta → filtrar → detalhe → adicionar Jericoacoara (saída 2) e Gramado (saída 10) → alterar viajantes → remover item → finalizar → confirmação → detalhe do pedido → minhas viagens;
 - Lisboa e Porto (saída 8, 3 vagas) com 4 viajantes → **409** com a mensagem da API;
 - Buenos Aires (saída 6) aparece **esgotada** e desabilitada;
 - e-mail repetido no cadastro → **409** com a mensagem da API;
-- perfil, entrar, esqueci a senha, as quatro telas do admin (incluindo `POST /pacotes`) e o layout em celular (390 px).
+- perfil, as telas do admin (incluindo `POST /pacotes`) e o layout em celular (390 px).
 
 `ng build` passa sem erros nem avisos e `ng test` roda 28 testes, todos ok.
 
@@ -307,7 +304,8 @@ Perguntas que o professor pode fazer:
 - **Por que o total não é calculado no front?** Porque o preço oficial é o da API: o front só mostra `subtotal` e `total`. As únicas contas são de exibição ("2 x R$ 3.290,00" e "10x de").
 - **Por que não usar `new Date('2026-12-23')`?** O JavaScript lê esse texto como meia-noite em UTC; no Brasil (UTC-3) isso vira o dia anterior. Por isso `shared/util/datas.ts` monta a data com ano, mês e dia separados.
 - **O que é `saidaId`?** O id da data de saída (tabela `saidas`), não do pacote. Um pacote tem várias saídas.
-- **Por que login e "salvar perfil" não gravam nada?** A API não tem esses endpoints (seção 9). A tela existe e avisa que é simulação.
+- **Por que não tem tela de login nem como editar o perfil?** A API não tem esses endpoints (seção 9). Na revisão do grupo, decidimos tirar as telas que não faziam nada: Entrar, Esqueci a senha, "Salvar alterações" e "Alterar senha". O perfil só mostra os dados que vêm da API.
+- **O que acontece quando o admin clica num pedido?** Abre `/admin/clientes/{id}` do dono do pedido, sem sair do painel: dados do cliente (`GET /usuarios/{id}`) e os pedidos dele (`GET /usuarios/{id}/pedidos`), com o pedido clicado destacado (`?pedido={id}` na URL).
 - **O que faz o `switchMap` em `CarrinhoService.adicionar`?** Encadeia chamadas: quando chega o carrinho (o guardado ou um recém-criado), faz o `POST` do item.
 - **Por que `forkJoin` no Admin · Pedidos?** São várias chamadas `GET /usuarios/{id}/pedidos` ao mesmo tempo; o `forkJoin` espera todas e entrega as respostas juntas, na mesma ordem dos usuários.
 - **Por que `filtros` no catálogo não é um signal?** Porque está ligado aos campos com `[(ngModel)]`, que trabalha com propriedades comuns. O resultado da busca (`pacotes`) é signal.
@@ -331,4 +329,4 @@ Perguntas que o professor pode fazer:
 | 409 mostra a mensagem da API | `pacote-detalhe.ts` (`adicionar`) e `pagina-carrinho.ts` (`falharAcao`) |
 | Dinheiro não recalculado | só `total / 10` e "2 x preço" como exibição (`pacote-detalhe.html`, `pagina-carrinho.html`) |
 | Datas sem `new Date('AAAA-MM-DD')` | `shared/util/datas.ts` |
-| Textos simulados | `entrar.ts`, `esqueci-senha.ts`, `perfil.ts`, `admin-pacotes.html` (tooltip "Sem endpoint na API") |
+| Textos simulados | `pagina-carrinho.html` (pagamento), `pedido-confirmado.html`, `admin-pacotes.html` (tooltip "Sem endpoint na API") |
